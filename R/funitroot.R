@@ -10,7 +10,8 @@
 #' Tests for unit roots allowing for smooth structural breaks using
 #' Fourier approximation. Implements Enders and Lee (2012) methodology.
 #'
-#' @param y Numeric vector of time series data
+#' @param y Numeric vector of time series data. Missing values at the start or end are
+#'   dropped with a warning; missing values inside the series give an error.
 #' @param model Model specification: "c" (constant), "ct" (constant + trend)
 #' @param max_freq Maximum Fourier frequency to test (default: 3)
 #' @param max_lag Maximum lag for ADF (default: NULL, auto-select)
@@ -43,6 +44,7 @@ fourier_adf_test <- function(y, model = c("c", "ct"),
   if (max_freq < 1 || max_freq > 5)
     stop("'max_freq' must be between 1 and 5 (critical values are tabulated for k <= 5).")
   
+  y <- .fq_series(y)
   n <- length(y)
   
   # Default max lag (Schwert rule)
@@ -411,7 +413,8 @@ print.fadf <- function(x, ...) {
 #' Tests for stationarity allowing for smooth structural breaks.
 #' Implements Becker, Enders and Lee (2006) methodology.
 #'
-#' @param y Numeric vector of time series data
+#' @param y Numeric vector of time series data. Missing values at the start or end are
+#'   dropped with a warning; missing values inside the series give an error.
 #' @param model Model specification: "c" (constant), "ct" (constant + trend)
 #' @param max_freq Maximum Fourier frequency (default: 3)
 #'
@@ -428,6 +431,7 @@ fourier_kpss_test <- function(y, model = c("c", "ct"), max_freq = 3, verbose = T
   model <- match.arg(model)
   if (max_freq < 1 || max_freq > 5)
     stop("'max_freq' must be between 1 and 5 (critical values are tabulated for k <= 5).")
+  y <- .fq_series(y)
   n <- length(y)
   t_index <- 1:n
   
@@ -605,7 +609,8 @@ print.fkpss <- function(x, ...) {
 #' Performs both Fourier ADF and Fourier KPSS tests for comprehensive
 #' unit root analysis.
 #'
-#' @param y Time series
+#' @param y Time series. Missing values at the start or end are
+#'   dropped with a warning; missing values inside the series give an error.
 #' @param name Optional name for the series
 #' @param max_freq Maximum Fourier frequency
 #' @param verbose Logical. Print progress messages (default: TRUE)
@@ -651,10 +656,12 @@ fourier_unit_root_analysis <- function(y, name = "Series", max_freq = 3, verbose
     message("===============================================================")
     message(sprintf("\n%s\n", conclusion))
     
-    if (adf_result$f_test$reject || kpss_result$optimal_frequency > 1) {
-      message("Note: Fourier terms ARE significant -> Structural breaks present")
+    if (adf_result$f_test$reject) {
+      message("Note: the F test rejects linearity at 5%: Fourier terms are ",
+              "significant, consistent with smooth structural change")
     } else {
-      message("Note: Fourier terms not significant -> Standard tests may suffice")
+      message("Note: the F test does not reject linearity at 5%: Fourier terms ",
+              "are not significant, and tests without them may suffice")
     }
     message("===============================================================")
   }

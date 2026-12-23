@@ -1,20 +1,19 @@
-## fqardl 1.1.1
+## fqardl 1.1.2
 
-CRAN version: 1.1.0.
+CRAN version: 1.1.1 (2026-11-10).
 
 ### Changes
 
-* test_asymmetry(): accepts the object returned by fnardl() as well as its element nardl_result; the long-run test is the Wald test of L(+) = L(-) with the delta-method variance; short-run symmetry tests (pairwise and additive) added to its result.
-* New function dynamic_multipliers(): cumulative dynamic multipliers of Shin, Yu and Greenwood-Nimmo (2014, eq. 9.13).
-* plot_dynamic_multipliers(), plot_cumulative_multipliers(): plot the multipliers of dynamic_multipliers().
-* compute_asymmetric_multipliers(): elements named by the decomposed variable.
-* summary() of fnardl objects prints the short-run symmetry tests.
-* Man pages and tests updated. tests/testthat/test-bootstrap-1.1.0.R: the comparison of two bootstrap runs with the same seed is made with expect_equal(tolerance = 1e-10), not expect_identical().
+* fqardl(), fnardl(), mtnardl(): a transformed term in the formula, such as log(y), is now an error. Up to 1.1.1 log(y) ~ log(x) was estimated as y ~ x without a message, so users obtained wrong results.
+* Missing values inside the sample are now an error in these functions and in the Fourier unit root tests; up to 1.1.1 observations that are not consecutive were joined. Missing values at the ends of the sample are dropped with a warning.
+* fourier_unit_root_analysis(): the printed note on Fourier terms follows the F test only.
+* fnardl(), mtnardl(): clear error for a regressor that never rises or never falls.
+* README and NEWS corrected.
 
 ### Test environments
 
-* Local: R 4.3.3 on Linux (x86_64).
+* Local: R 4.5.3 on Linux (x86_64).
 
 ### R CMD check results
 
-R CMD check --as-cran on R 4.3.3 (Linux, LANG=C.UTF-8, _R_CHECK_SYSTEM_CLOCK_=0): 0 errors, 0 warnings, 1 NOTE. The NOTE reports the GitHub URLs in DESCRIPTION with status 403; the build environment reaches GitHub only through a proxy, and the URLs are those of the published 1.1.0.
+R CMD check --as-cran --no-manual on R 4.5.3 (Linux): 0 errors, 1 WARNING, 1 NOTE. Both come from the build machine and are to be replaced by the win-builder result before submission.

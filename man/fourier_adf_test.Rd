@@ -14,7 +14,8 @@ fourier_adf_test(
 )
 }
 \arguments{
-\item{y}{Numeric vector of time series data}
+\item{y}{Numeric vector of time series data. Missing values at the start or end are
+dropped with a warning; missing values inside the series give an error.}
 
 \item{model}{Model specification: "c" (constant), "ct" (constant + trend)}
 

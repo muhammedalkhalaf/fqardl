@@ -22,9 +22,13 @@ fnardl(
 )
 }
 \arguments{
-\item{formula}{A formula of the form y ~ x1 + x2 + ...}
+\item{formula}{A formula of the form y ~ x1 + x2 + ... with variable names
+only. Transformed terms such as \code{log(x)}, interactions and offsets
+give an error; create the variables in \code{data} first.}
 
-\item{data}{A data frame containing the time series variables}
+\item{data}{A data frame containing the time series variables, in time
+order. Rows with missing values at the start or end of the sample are
+dropped with a warning; missing values inside it give an error.}
 
 \item{decompose}{Vector of variable names to decompose into positive/negative}
 

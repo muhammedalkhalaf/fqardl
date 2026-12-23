@@ -7,7 +7,8 @@
 fourier_kpss_test(y, model = c("c", "ct"), max_freq = 3, verbose = TRUE)
 }
 \arguments{
-\item{y}{Numeric vector of time series data}
+\item{y}{Numeric vector of time series data. Missing values at the start or end are
+dropped with a warning; missing values inside the series give an error.}
 
 \item{model}{Model specification: "c" (constant), "ct" (constant + trend)}
 

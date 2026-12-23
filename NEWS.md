@@ -1,3 +1,24 @@
+# fqardl 1.1.2
+
+Users who wrote a transformation in the formula, or whose data have missing values inside the sample, should run their models again.
+
+## Corrections
+
+* `fqardl()`, `fnardl()` and `mtnardl()`: the formula was read with `all.vars()`, so `log(y) ~ log(x)` was estimated as `y ~ x` without a message. Transformed terms, interactions and offsets now give an error that asks for the variable to be created in `data`. Calls with plain variable names give the same results as 1.1.1. `y ~ .` is accepted, and a formula that removes the intercept gives a warning because the model always contains one (case 3).
+* Missing values. `fqardl()` dropped every incomplete row, so the observations before and after a missing value were treated as consecutive. In `fnardl()` and `mtnardl()` one missing value in a decomposed regressor made its partial sums missing from that period to the end of the sample, and those rows were dropped without a message. The Fourier unit root tests did the same with missing values in lags and differences. A missing value inside the sample is now an error in all of them. Missing values at the start or end shorten the sample with a warning.
+  How much earlier results change (40 simulated samples, n = 120, one regressor): complete data, no change; a missing value at the start or end, no change in `fqardl()`, while in `fnardl()` a missing value at the start used to stop with an error and one at the end now gives a different F statistic (median absolute change 0.08, largest 4.8), because the Fourier terms no longer cover the dropped rows. One missing value in the middle of the regressor, now an error, had moved the F statistic of the complete sample by a median of 1.0 in `fqardl()` and 3.0 in `fnardl()`, where the regression used 57 observations instead of 119.
+* `fourier_unit_root_analysis()` printed "Fourier terms ARE significant -> Structural breaks present" when the frequency selected by the KPSS test was above 1, even if the F test did not reject linearity. The note now follows the F test only. The returned values, including `structural_breaks`, are unchanged.
+* `fnardl()` and `mtnardl()`: a decomposed regressor that never rises or never falls stopped with an unclear error about the length of names. The error now names the regressor and the reason.
+
+## Documentation
+
+* README: the first CRAN release with the corrections of the error correction equation is 1.0.4 (23 August 2026), not 1.0.3, which was available on GitHub only.
+* Size of the single bootstrap tests. In a design with no cointegration and T = 200 (3,000 replications, B = 199, `fnardl(max_k = 1, bootstrap = TRUE)`), the overall F test rejected in 4.9 percent of samples at the 5 percent level and the combined decision in 4.2 percent, but the t test alone in 8.6 percent and the F test on the lagged regressors alone in 10.7 percent. Use the combined decision, not a single test.
+
+## Acknowledgement
+
+* Thanks to Abdülsamet Aça (Necmettin Erbakan University), whose independent validation of the package led to the correction of the README and to the size results above.
+
 # fqardl 1.1.1
 
 * `test_asymmetry()` accepts the object returned by `fnardl()` as well as its element `nardl_result`; `decompose` defaults to the decomposed variables of the `fnardl()` object. Other inputs give an error.

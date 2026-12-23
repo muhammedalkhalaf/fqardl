@@ -13,8 +13,12 @@
 #' This methodology extends QARDL by incorporating Fourier trigonometric terms
 #' to capture smooth structural breaks without prior knowledge of break timing.
 #'
-#' @param formula A formula of the form y ~ x1 + x2 + ...
-#' @param data A data frame containing the time series variables
+#' @param formula A formula of the form y ~ x1 + x2 + ... with variable names
+#'   only. Transformed terms such as \code{log(x)}, interactions and offsets
+#'   give an error; create the variables in \code{data} first.
+#' @param data A data frame containing the time series variables, in time
+#'   order. Rows with missing values at the start or end of the sample are
+#'   dropped with a warning; missing values inside it give an error.
 #' @param tau Numeric vector of quantiles to estimate (default: c(0.25, 0.5, 0.75))
 #' @param max_p Maximum lag for dependent variable (default: 4)
 #' @param max_q Maximum lag for independent variables (default: 4)
@@ -130,30 +134,14 @@ fqardl <- function(formula, data,
 
   if (!is.null(seed)) set.seed(seed)
   
-  # Extract variables from formula
-  vars <- all.vars(formula)
-  y_name <- vars[1]
-  x_names <- vars[-1]
-  
-  # Check variables exist
-  if (!all(vars %in% names(data))) {
-    missing <- vars[!vars %in% names(data)]
-    stop(paste("Variables not found in data:", paste(missing, collapse = ", ")))
-  }
-  
-  # Prepare data
+  # Variables and sample
+  input <- .fq_model_data(formula, data)
+  y_name <- input$y_name
+  x_names <- input$x_names
+  data <- input$data
   y <- data[[y_name]]
   X <- as.matrix(data[, x_names, drop = FALSE])
   n <- length(y)
-  
-  # Check for missing values
-  if (any(is.na(y)) || any(is.na(X))) {
-    warning("Missing values detected. Using complete cases only.")
-    complete <- complete.cases(y, X)
-    y <- y[complete]
-    X <- X[complete, , drop = FALSE]
-    n <- length(y)
-  }
   
   if (verbose) {
     message("=================================================================")

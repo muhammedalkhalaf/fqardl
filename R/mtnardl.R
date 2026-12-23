@@ -43,8 +43,12 @@
 #' sums is a package choice, pending verification against Shin, Yu and
 #' Greenwood-Nimmo (2014) and Pal and Mitra (2016).
 #'
-#' @param formula A formula of the form y ~ x1 + x2 + ...
-#' @param data Data frame with time series
+#' @param formula A formula of the form y ~ x1 + x2 + ... with variable names
+#'   only. Transformed terms such as \code{log(x)}, interactions and offsets
+#'   give an error; create the variables in \code{data} first.
+#' @param data A data frame containing the time series variables, in time
+#'   order. Rows with missing values at the start or end of the sample are
+#'   dropped with a warning; missing values inside it give an error.
 #' @param decompose Variables to decompose
 #' @param thresholds Named list of threshold values for each variable; only
 #'   0 is supported since 1.1.0.
@@ -93,14 +97,18 @@ mtnardl <- function(formula, data,
          "in the lag selection and the bounds test. ardlverse::mtnardl() ",
          "supports cases 1 to 5.", call. = FALSE)
   
-  # Extract variables
-  vars <- all.vars(formula)
-  y_name <- vars[1]
-  x_names <- vars[-1]
+  # Variables and sample
+  input <- .fq_model_data(formula, data)
+  y_name <- input$y_name
+  x_names <- input$x_names
+  data <- input$data
   
   if (is.null(decompose)) {
     decompose <- x_names
   }
+  if (!all(decompose %in% x_names))
+    stop("All 'decompose' variables must be in the formula", call. = FALSE)
+  .fq_check_both_signs(data, decompose)
   
   # Default thresholds (0 only = standard NARDL)
   if (is.null(thresholds)) {

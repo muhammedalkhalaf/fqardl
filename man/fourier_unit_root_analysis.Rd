@@ -7,7 +7,8 @@
 fourier_unit_root_analysis(y, name = "Series", max_freq = 3, verbose = TRUE)
 }
 \arguments{
-\item{y}{Time series}
+\item{y}{Time series. Missing values at the start or end are
+dropped with a warning; missing values inside the series give an error.}
 
 \item{name}{Optional name for the series}
 

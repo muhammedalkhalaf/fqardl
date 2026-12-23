@@ -11,8 +11,12 @@
 #' - Nonlinear ARDL for asymmetric effects (Shin et al., 2014)
 #' - Fourier approximation for smooth structural breaks
 #'
-#' @param formula A formula of the form y ~ x1 + x2 + ...
-#' @param data A data frame containing the time series variables
+#' @param formula A formula of the form y ~ x1 + x2 + ... with variable names
+#'   only. Transformed terms such as \code{log(x)}, interactions and offsets
+#'   give an error; create the variables in \code{data} first.
+#' @param data A data frame containing the time series variables, in time
+#'   order. Rows with missing values at the start or end of the sample are
+#'   dropped with a warning; missing values inside it give an error.
 #' @param decompose Vector of variable names to decompose into positive/negative
 #' @param max_p Maximum lag for dependent variable
 #' @param max_q Maximum lag for independent variables
@@ -92,10 +96,11 @@ fnardl <- function(formula, data,
       (length(fourier_k) != 1 || fourier_k < 1 || fourier_k != round(fourier_k)))
     stop("'fourier_k' must be a single positive integer", call. = FALSE)
   
-  # Extract variables
-  vars <- all.vars(formula)
-  y_name <- vars[1]
-  x_names <- vars[-1]
+  # Variables and sample
+  input <- .fq_model_data(formula, data)
+  y_name <- input$y_name
+  x_names <- input$x_names
+  data <- input$data
   
   # Validate decompose variables
 
@@ -106,6 +111,7 @@ if (is.null(decompose)) {
   if (!all(decompose %in% x_names)) {
     stop("All 'decompose' variables must be in the formula")
   }
+  .fq_check_both_signs(data, decompose)
   
   # Extract data
   y <- data[[y_name]]
